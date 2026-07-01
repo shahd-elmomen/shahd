@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة GPA</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+        h1 {
+            color: #2d3748;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .year-section {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 2px solid #e2e8f0;
+        }
+        .year-title {
+            color: #2b6cb0;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .term-group {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #e2e8f0;
+        }
+        label {
+            display: inline-block;
+            width: 80px;
+            font-weight: bold;
+            color: #4a5568;
+        }
+        input {
+            width: 80px;
+            padding: 8px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 14px;
+            margin: 5px 0;
+        }
+        input:focus {
+            border-color: #4299e1;
+            outline: none;
+        }
+        button {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+        }
+        button:hover {
+            background: #3182ce;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #ebf8ff;
+            border-radius: 8px;
+            border: 2px solid #bee3f8;
+            display: none;
+        }
+        .result.show {
+            display: block;
+        }
+        .result h3 {
+            color: #2b6cb0;
+            margin: 0 0 10px 0;
+        }
+        .result p {
+            margin: 5px 0;
+            color: #2d3748;
+        }
+        .add-btn {
+            background: #48bb78;
+            padding: 8px 15px;
+            width: auto;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        .add-btn:hover {
+            background: #38a169;
+        }
+        .remove-btn {
+            background: #fc8181;
+            padding: 5px 10px;
+            width: auto;
+            margin: 5px 0;
+            font-size: 12px;
+        }
+        .remove-btn:hover {
+            background: #e53e3e;
+        }
+        .flex {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 حاسبة المعدل التراكمي</h1>
+        
+        <div id="years-container">
+            <div class="year-section" data-year="1">
+                <div class="year-title">📚 السنة الأولى</div>
+                <div class="terms-container">
+                    <div class="term-group">
+                        <label>الترم 1:</label>
+                        <input type="number" step="0.01" min="0" max="4" placeholder="GPA" class="gpa-input">
+                        <input type="number" min="1" placeholder="ساعات" class="hours-input">
+                    </div>
+                    <div class="term-group">
+                        <label>الترم 2:</label>
+                        <input type="number" step="0.01" min="0" max="4" placeholder="GPA" class="gpa-input">
+                        <input type="number" min="1" placeholder="ساعات" class="hours-input">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="add-btn" onclick="addYear()">➕ إضافة سنة</button>
+        
+        <button onclick="calculateGPA()">🔄 حساب المعدل</button>
+
+        <div id="result" class="result">
+            <h3>📈 النتيجة</h3>
+            <p id="result-text"></p>
+        </div>
+    </div>
+
+    <script>
+        function addYear() {
+            const container = document.getElementById('years-container');
+            const yearNum = container.children.length + 1;
+            
+            const yearDiv = document.createElement('div');
+            yearDiv.className = 'year-section';
+            yearDiv.dataset.year = yearNum;
+            yearDiv.innerHTML = `
+                <div class="year-title">📚 السنة ${yearNum} 
+                    <button class="remove-btn" onclick="removeYear(this)">✖</button>
+                </div>
+                <div class="terms-container">
+                    <div class="term-group">
+                        <label>الترم 1:</label>
+                        <input type="number" step="0.01" min="0" max="4" placeholder="GPA" class="gpa-input">
+                        <input type="number" min="1" placeholder="ساعات" class="hours-input">
+                    </div>
+                    <div class="term-group">
+                        <label>الترم 2:</label>
+                        <input type="number" step="0.01" min="0" max="4" placeholder="GPA" class="gpa-input">
+                        <input type="number" min="1" placeholder="ساعات" class="hours-input">
+                    </div>
+                </div>
+            `;
+            container.appendChild(yearDiv);
+        }
+
+        function removeYear(btn) {
+            const yearSection = btn.closest('.year-section');
+            if (document.querySelectorAll('.year-section').length > 1) {
+                yearSection.remove();
+            } else {
+                alert('❌ يجب أن يكون هناك سنة واحدة على الأقل!');
+            }
+        }
+
+        async function calculateGPA() {
+            const yearSections = document.querySelectorAll('.year-section');
+            const years = [];
+
+            for (const section of yearSections) {
+                const yearNumber = parseInt(section.dataset.year);
+                const terms = [];
+                
+                const termGroups = section.querySelectorAll('.term-group');
+                termGroups.forEach((group, index) => {
+                    const gpaInput = group.querySelector('.gpa-input');
+                    const hoursInput = group.querySelector('.hours-input');
+                    
+                    const gpa = parseFloat(gpaInput.value);
+                    const hours = parseInt(hoursInput.value);
+                    
+                    if (!isNaN(gpa) && !isNaN(hours) && hours > 0) {
+                        terms.push({
+                            term_number: index + 1,
+                            gpa: gpa,
+                            hours: hours
+                        });
+                    }
+                });
+
+                if (terms.length > 0) {
+                    years.push({
+                        year_number: yearNumber,
+                        terms: terms
+                    });
+                }
+            }
+
+            if (years.length === 0) {
+                alert('❌ الرجاء إدخال بيانات صحيحة!');
+                return;
+            }
+
+            try {
+                const response = await fetch('/calculate-cumulative', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(years)
+                });
+
+                const data = await response.json();
+                
+                const resultDiv = document.getElementById('result');
+                const resultText = document.getElementById('result-text');
+                
+                if (response.ok) {
+                    let html = `<p><strong>المعدل التراكمي:</strong> ${data.cumulative_gpa}</p>`;
+                    html += `<p><strong>إجمالي الساعات:</strong> ${data.total_hours}</p>`;
+                    html += `<hr>`;
+                    data.years.forEach(y => {
+                        html += `<p>السنة ${y.year}: GPA ${y.gpa} (${y.hours} ساعة)</p>`;
+                    });
+                    resultText.innerHTML = html;
+                    resultDiv.className = 'result show';
+                } else {
+                    resultText.innerHTML = `❌ خطأ: ${data.detail || 'حدث خطأ'}`;
+                    resultDiv.className = 'result show';
+                }
+            } catch (error) {
+                alert('❌ خطأ في الاتصال بالخادم! تأكد من تشغيل الخادم.');
+            }
+        }
+    </script>
+</body>
+</html>
